@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ultimate Colorful Arcade</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #2d3436;
+            --light: #dfe6e9;
+            --success: #00b894;
+            --danger: #d63031;
+            
+            /* Colorful Chess Board Theme */
+            --board-light: #1e293b;
+            --board-dark: #0f172a;
+            --piece-white: #00f2fe; /* Neon Cyan */
+            --piece-black: #ff007f; /* Hot Pink */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #090d16, #111827);
+            color: #fff;
+            min-height: 100vh;
+            padding-bottom: 50px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            text-shadow: 0 0 15px rgba(162, 155, 254, 0.6);
+        }
+
+        header p {
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .tab-btn {
+            background: #1f2937;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: #374151;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px rgba(108, 92, 231, 0.5);
+            border-color: transparent;
+        }
+
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #111827;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: none;
+        }
+
+        .game-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            text-align: center;
+            color: #f8fafc;
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .status-white {
+            color: var(--piece-white);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+        
+        .status-black {
+            color: var(--piece-black);
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+
+        .status-over {
+            color: #eab308;
+            text-shadow: 0 0 15px rgba(234, 179, 8, 0.6);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: var(--secondary); }
+
+        input[type="text"] {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #374151;
+            background: #030712;
+            color: white;
+            font-size: 1rem;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        /* ==================== CHESS BOARD STYLES ==================== */
+        .chess-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 1 / 1;
+            border: 8px solid #1f2937;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            background-color: var(--board-dark);
+        }
+        .chess-square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.8rem, 6vw, 2.8rem);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.15s ease;
+        }
+        .chess-square.light { background-color: var(--board-light); }
+        .chess-square.dark { background-color: var(--board-dark); }
+        
+        .chess-square[data-color="white"] { 
+            color: var(--piece-white); 
+            filter: drop-shadow(0 0 6px rgba(0, 242, 254, 0.8)); 
+        }
+        .chess-square[data-color="black"] { 
+            color: var(--piece-black); 
+            filter: drop-shadow(0 0 6px rgba(255, 0, 127, 0.8)); 
+        }
+        
+        .chess-square.selected {
+            background-color: rgba(234, 179, 8, 0.35) !important;
+            box-shadow: inset 0 0 12px #eab308;
+        }
+        .chess-square.legal-move::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            background-color: rgba(16, 185, 129, 0.7); 
+            border-radius: 50%;
+            position: absolute;
+            z-index: 2;
+            box-shadow: 0 0 8px #10b981;
+        }
+        .chess-square.legal-capture {
+            box-shadow: inset 0 0 0 5px var(--danger), inset 0 0 15px rgba(214, 48, 49, 0.5);
+            background-color: rgba(214, 48, 49, 0.15) !important;
+        }
+        .chess-square.king-check {
+            background-color: rgba(214, 48, 49, 0.4) !important;
+            box-shadow: inset 0 0 20px var(--danger);
+        }
+
+        /* ==================== SOCCER GUESS ==================== */
+        .soccer-hint {
+            background: #1f2937;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* ==================== MEMORY GAME ==================== */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .memory-card {
+            height: 80px;
+            background: #1f2937;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+        .memory-card.flipped { 
+            background: var(--primary);
+            box-shadow: 0 0 12px rgba(108, 92, 231, 0.4);
+        }
+
+        /* ==================== MATH QUIZ ==================== */
+        .math-box {
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #38bdf8;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+        .score-board {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎮 Mega Colorful Arcade</h1>
+        <p>Switch between games seamlessly and enjoy the high-contrast visuals!</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchGame('chess')">👑 Neon Chess</button>
+        <button class="tab-btn" onclick="switchGame('soccer')">⚽ Guess Player</button>
+        <button class="tab-btn" onclick="switchGame('memory')">🧠 Memory Cards</button>
+        <button class="tab-btn" onclick="switchGame('math')">🧮 Math Quiz</button>
+    </div>
+
+    <div id="chess" class="game-container active">
+        <h2>Neon Chess</h2>
+        <div class="game-status status-white" id="chessStatus">White's Turn (Cyan)</div>
+        <div class="chess-wrapper">
+            <div class="chess-board" id="chessBoard"></div>
+        </div>
+        <div style="text-align: center; margin-top: 15px;">
+            <button class="btn" onclick="initChess()">Reset Board</button>
+        </div>
+    </div>
+
+    <div id="soccer" class="game-container">
+        <h2>Guess the Soccer Player ⚽</h2>
+        <div class="soccer-hint" id="soccerHint">Loading hint...</div>
+        <input type="text" id="soccerInput" placeholder="Type player's full or last name...">
+        <button class="btn" style="width:100%" onclick="checkSoccerAnswer()">Submit Guess</button>
+        <div id="soccerFeedback" style="margin-top:15px; text-align:center; font-weight:bold;"></div>
+    </div>
+
+    <div id="memory" class="game-container">
+        <h2>Memory Match Game 🧠</h2>
+        <p style="text-align:center; margin-bottom:15px;">Find all matching pairs of emojis!</p>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="btn" onclick="initMemoryGame()">Restart Game</button>
+        </div>
+    </div>
+
+    <div id="math" class="game-container">
+        <h2>Speed Math Quiz 🧮</h2>
+        <div class="math-box" id="mathEquation">25 + 17 = ?</div>
+        <input type="text" id="mathInput" placeholder="Your answer...">
+        <button class="btn" style="width:100%" onclick="checkMathAnswer()">Submit Answer</button>
+        <div class="score-board">Score: <span id="mathScore">0</span></div>
+    </div>
+
+    <script>
+        // --- NAVIGATION ---
+        function switchGame(gameId) {
+            document.querySelectorAll('.game-container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(gameId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            if(gameId === 'soccer') nextSoccerPlayer();
+            if(gameId === 'math') nextMathProblem();
+        }
+
+        // ==================== CHESS ENGINE LOGIC ====================
+        const PIECES = {
+            'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+            'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙',
+            '': ''
+        };
+
+        let board = [];
+        let turn = 'white'; 
+        let selectedPiece = null; 
+        let legalMoves = []; 
+        let gameOver = false;
+
+        function initChess() {
+            board = [
+                ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+                ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+                ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+            ];
+            turn = 'white';
+            selectedPiece = null;
+            legalMoves = [];
+            gameOver = false;
+            updateStatusHeader();
+            renderChess();
+        }
+
+        function updateStatusHeader() {
+            const statusEl = document.getElementById('chessStatus');
+            if (gameOver) return;
+            
+            if(turn === 'white') {
+                statusEl.textContent = "White's Turn (Cyan)";
+                statusEl.className = "game-status status-white";
+            } else {
+                statusEl.textContent = "Black's Turn (Pink)";
+                statusEl.className = "game-status status-black";
+            }
+        }
+
+        function renderChess() {
+            const boardEl = document.getElementById('chessBoard');
+            boardEl.innerHTML = '';
+
+            const inCheck = isKingInCheck(turn, board);
+            const kingPos = findKing(turn, board);
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const square = document.createElement('div');
+                    square.className = `chess-square ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+                    
+                    const piece = board[r][c];
+                    square.textContent = PIECES[piece] || '';
+                    
+                    if (piece !== '') {
+                        const isUpper = piece === piece.toUpperCase();
+                        square.setAttribute('data-color', isUpper ? 'white' : 'black');
+                    }
+
+                    if (selectedPiece && selectedPiece.r === r && selectedPiece.c === c) {
+                        square.classList.add('selected');
+                    }
+
+                    if (inCheck && kingPos && kingPos.r === r && kingPos.c === c) {
+                        square.classList.add('king-check');
+                    }
+
+                    const isLegal = legalMoves.some(m => m.r === r && m.c === c);
+                    if (isLegal) {
+                        if (board[r][c] !== '') {
+                            square.classList.add('legal-capture');
+                        } else {
+                            square.classList.add('legal-move');
+                        }
+                    }
+
+                    // Scoped variables passed down cleanly to handler closures
+                    ((row, col) => {
+                        square.addEventListener('click', () => handleSquareClick(row, col));
+                    })(r, c);
+                    
+                    boardEl.appendChild(square);
+                }
+            }
+        }
+
+        function handleSquareClick(r, c) {
+            if (gameOver) return;
+
+            const piece = board[r][c];
+            const isWhitePiece = piece !== '' && piece === piece.toUpperCase();
+            const isBlackPiece = piece !== '' && piece === piece.toLowerCase();
+            
+            const targetMove = legalMoves.find(m => m.r === r && m.c === c);
+            if (targetMove) {
+                // Move piece
+                board[r][c] = board[selectedPiece.r][selectedPiece.c];
+                board[selectedPiece.r][selectedPiece.c] = '';
+                
+                // Pawn Promotion (Auto-Queen)
+                if (board[r][c] === 'P' && r === 0) board[r][c] = 'Q';
+                if (board[r][c] === 'p' && r === 7) board[r][c] = 'q';
+
+                turn = (turn === 'white') ? 'black' : 'white';
+                
+                selectedPiece = null;
+                legalMoves = [];
+
+                checkGameEndConditions();
+                updateStatusHeader();
+                renderChess();
+                return;
+            }
+
+            if ((turn === 'white' && isWhitePiece) || (turn === 'black' && isBlackPiece)) {
+                selectedPiece = { r, c };
+                legalMoves = calculateSafeLegalMoves(r, c);
+                renderChess();
+            } else {
+                selectedPiece = null;
+                legalMoves = [];
+                renderChess();
+            }
+        }
+
+        function findKing(color, currentBoard) {
+            const targetKing = (color === 'white') ? 'K' : 'k';
+            for(let r=0; r<8; r++) {
+                for(let c=0; c<8; c++) {
+                    if(currentBoard[r][c] === targetKing) return {r, c};
+                }
+            }
+            return null;
+        }
+
+        function isKingInCheck(color, currentBoard) {
+            const kingPos = findKing(color, currentBoard);
+            if (!kingPos) return false;
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const piece = currentBoard[r][c];
+                    if (piece === '') continue;
+                    const isUpper = piece === piece.toUpperCase();
+                    const pieceColor = isUpper ? 'white' : 'black';
+
+                    if (pieceColor !== color) {
+                        const enemyMoves = calculateRawMoves(r, c, currentBoard);
+                        if (enemyMoves.some(m => m.r === kingPos.r && m.c === kingPos.c)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function calculateSafeLegalMoves(r, c) {
+            const rawMoves = calculateRawMoves(r, c, board);
+            let safeMoves = [];
+
+            rawMoves.forEach(move => {
+                let testBoard = board.map(row => [...row]);
+                testBoard[move.r][move.c] = testBoard[r][c];
+                testBoard[r][c] = '';
+
+                if (!isKingInCheck(turn, testBoard)) {
+                    safeMoves.push(move);
+                }
+            });
+
+            return safeMoves;
+        }
+
+        function checkGameEndConditions() {
+            let totalMovesAvailable = 0;
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const piece = board[r][c];
+                    if (piece === '') continue;
+                    const isUpper = piece === piece.toUpperCase();
+                    const pieceColor = isUpper ? 'white' : 'black';
+
+                    if (pieceColor === turn) {
+                        const moves = calculateSafeLegalMoves(r, c);
+                        totalMovesAvailable += moves.length;
+                    }
+                }
+            }
+
+            const statusEl = document.getElementById('chessStatus');
+            if (totalMovesAvailable === 0) {
+                gameOver = true;
+                if (isKingInCheck(turn, board)) {
+                    const winner = (turn === 'white') ? "Black (Pink)" : "White (Cyan)";
+                    statusEl.textContent = `💥 CHECKMATE! ${winner} WINS THE GAME!`;
+                    statusEl.className = "game-status status-over";
+                } else {
+                    statusEl.textContent = "🤝 STALEMATE! THE GAME IS A DRAW.";
+                    statusEl.className = "game-status status-over";
+                }
+            }
+        }
+
+        function calculateRawMoves(r, c, currentBoard) {
+            const piece = currentBoard[r][c];
+            const type = piece.toLowerCase();
+            const isWhite = piece === piece.toUpperCase();
+            let moves = [];
+
+            const rowDirs = [-1, 1, 0, 0, -1, -1, 1, 1];
+            const colDirs = [0, 0, -1, 1, -1, 1, -1, 1];
+
+            const addMoveIfValid = (nr, nc) => {
+                if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) return false;
+                const target = currentBoard[nr][nc];
+                if (target === '') {
+                    moves.push({ r: nr, c: nc });
+                    return true;
+                }
+                const targetIsWhite = target === target.toUpperCase();
+                if (isWhite !== targetIsWhite) {
+                    moves.push({ r: nr, c: nc }); 
+                }
+                return false; 
+            };
+
+            if (type === 'p') {
+                const dir = isWhite ? -1 : 1;
+                const startRow = isWhite ? 6 : 1;
+                
+                if (r + dir >= 0 && r + dir < 8 && currentBoard[r + dir][c] === '') {
+                    moves.push({ r: r + dir, c });
+                    if (r === startRow && currentBoard[r + 2 * dir][c] === '') {
+                        moves.push({ r: r + 2 * dir, c });
+                    }
+                }
+                [-1, 1].forEach(dc => {
+                    const nr = r + dir, nc = c + dc;
+                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                        const target = currentBoard[nr][nc];
+                        if (target !== '') {
+                            const targetIsWhite = target === target.toUpperCase();
+                            if (isWhite !== targetIsWhite) moves.push({ r: nr, c: nc });
+                        }
+                    }
+                });
+            }
+            else if (type === 'n') {
+                const offsets = [
+                    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                    [1, -2], [1, 2], [2, -1], [2, 1]
+                ];
+                offsets.forEach(([dr, dc]) => addMoveIfValid(r + dr, c + dc));
+            }
+            else if (type === 'r' || type === 'b' || type === 'q') {
+                let startDir = type === 'b' ? 4 : 0;
+                let endDir = type === 'r' ? 4 : 8;
+                
+                for (let d = startDir; d < endDir; d++) {
+                    let step = 1;
+                    while (true) {
+                        const nr = r + rowDirs[d] * step;
+                        const nc = c + colDirs[d] * step;
+                        if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) break;
+                        
+                        const target = currentBoard[nr][nc];
+                        if (target === '') {
+                            moves.push({ r: nr, c: nc });
+                        } else {
+                            const targetIsWhite = target === target.toUpperCase();
+                            if (isWhite !== targetIsWhite) moves.push({ r: nr, c: nc });
+                            break; 
+                        }
+                        step++;
+                    }
+                }
+            }
+            else if (type === 'k') {
+                for (let d = 0; d < 8; d++) {
+                    addMoveIfValid(r + rowDirs[d], c + colDirs[d]);
+                }
+            }
+            return moves;
+        }
+
+        initChess();
+
+        // ==================== SOCCER LOGIC ====================
+        const soccerPlayers = [
+            { hints: ["📍 Country: Argentina", "👕 Club: Inter Miami / Barcelona", "🏆 Achievements: 8-time Ballon d'Or winner"], answer: "lionel messi" },
+            { hints: ["📍 Country: Portugal", "👕 Club: Al Nassr / Real Madrid", "⚡ Trait: Famous for 'SIUUU' celebration"], answer: "cristiano ronaldo" },
+            { hints: ["📍 Country: France", "👕 Club: Real Madrid / PSG", "💨 Trait: Insanely fast, won World Cup 2018"], answer: "kylian mbappe" },
+            { hints: ["📍 Country: Norway", "👕 Club: Manchester City", "🤖 Trait: Goal-scoring machine"], answer: "erling haaland" }
+        ];
+        let currentSoccer = 0;
+
+        function nextSoccerPlayer() {
+            const player = soccerPlayers[currentSoccer];
+            document.getElementById('soccerHint').innerHTML = player.hints.map(h => `<p>${h}</p>`).join('');
+            document.getElementById('soccerFeedback').textContent = '';
+            document.getElementById('soccerInput').value = '';
+        }
+
+        function checkSoccerAnswer() {
+            const input = document.getElementById('soccerInput').value.trim().toLowerCase();
+            const feedback = document.getElementById('soccerFeedback');
+            const correctAnswer = soccerPlayers[currentSoccer].answer;
+
+            if(input !== "" && (correctAnswer.includes(input) || input.includes(correctAnswer.split(' ').pop()))) {
+                feedback.textContent = "🎉 Correct! Fabulous match vision!";
+                feedback.style.color = "var(--success)";
+                currentSoccer = (currentSoccer + 1) % soccerPlayers.length;
+                setTimeout(nextSoccerPlayer, 1800);
+            } else {
+                feedback.textContent = "❌ Incorrect! Check the club details and try again.";
+                feedback.style.color = "var(--danger)";
+            }
+        }
+
+        // ==================== MEMORY LOGIC ====================
+        const emojis = ['🎮', '🎮', '⚽', '⚽', '🚀', '🚀', '🍕', '🍕', '💎', '💎', '👻', '👻', '🔥', '🔥', '👑', '👑'];
+        let flippedCards = [];
+        let matchedCards = [];
+
+        function initMemoryGame() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            flippedCards = [];
+            matchedCards = [];
+            const shuffled = emojis.sort(() => 0.5 - Math.random());
+            
+            shuffled.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.index = index;
+                card.dataset.emoji = emoji;
+                card.textContent = '❓';
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (flippedCards.length >= 2 || this.classList.contains('flipped') || matchedCards.includes(this.dataset.index)) return;
+            this.textContent = this.dataset.emoji;
+            this.classList.add('flipped');
+            flippedCards.push(this);
+            if (flippedCards.length === 2) setTimeout(checkMemoryMatch, 700);
+        }
+
+        function checkMemoryMatch() {
+            const [card1, card2] = flippedCards;
+            if (card1.dataset.emoji === card2.dataset.emoji) {
+                matchedCards.push(card1.dataset.index, card2.dataset.index);
+            } else {
+                card1.textContent = '❓'; card2.textContent = '❓';
+                card1.classList.remove('flipped'); card2.classList.remove('flipped');
+            }
+            flippedCards = [];
+        }
+        initMemoryGame();
+
+        // ==================== MATH LOGIC ====================
+        let mathAnswer = 0; let score = 0;
+        function nextMathProblem() {
+            const num1 = Math.floor(Math.random() * 30) + 1;
+            const num2 = Math.floor(Math.random() * 20) + 1;
+            const ops = ['+', '-', '*'];
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            document.getElementById('mathEquation').textContent = `${num1} ${op} ${num2} = ?`;
+            document.getElementById('mathInput').value = '';
+            if(op === '+') mathAnswer = num1 + num2;
+            if(op === '-') mathAnswer = num1 - num2;
+            if(op === '*') mathAnswer = num1 * num2;
+        }
+
+        function checkMathAnswer() {
+            const input = parseInt(document.getElementById('mathInput').value);
+            if(input === mathAnswer) {
+                score++;
+                document.getElementById('mathScore').textContent = score;
+                nextMathProblem();
+            } else {
+                alert(`Game Over! Correct answer was ${mathAnswer}. Score reset.`);
+                score = 0; document.getElementById('mathScore').textContent = score;
+                nextMathProblem();
+            }
+        }
+    </script>
+</body>
+</html>
